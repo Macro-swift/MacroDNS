@@ -8,8 +8,8 @@ Node [dns module](https://nodejs.org/api/dns.html) like support for Macro.swift.
 It has `dns.lookup` for `getaddrinfo` system lookups, and raw DNS things like
 `dns.resolve4`, `dns.resolveMX` etc.
 
-Also comes with a small DNS server (`dns2`) which is intended for TESTING 
-purposes, do not use in production.
+Also comes with a small DNS server (`dns.createServer`) which is intended for
+TESTING purposes, do not use in production.
 
 ### Example
 
@@ -32,6 +32,29 @@ dns.lookup("localhost") { error, address, family in // getaddrinfo
 }
 ```
 
+
+### Small DNS test server
+
+Like the npm [dns2](https://www.npmjs.com/package/dns2).
+It is made for tests and development, do not use in PROD!
+
+```swift
+#!/usr/bin/swift sh
+import Macro          // Macro-swift/Macro
+import MacroDNSServer // Macro-swift/MacroDNS
+
+dns.createServer { req, send, rinfo in
+  var res = Packet.createResponseFromRequest(req)
+  for question in req.questions where question.kind == .a {
+    res.answer(question, .a("127.0.0.1"))
+  }
+  send(res)
+}
+.onListening { server in
+  console.log("DNS server on", server.address?.description ?? "-")
+}
+.listen(5333)
+```
 
 
 ### Who
