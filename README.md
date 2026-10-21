@@ -56,6 +56,50 @@ dns.createServer { req, send, rinfo in
 .listen(5333)
 ```
 
+[Examples/dns-server.swift](Examples/dns-server.swift) is a small test server 
+w/ a few fixed records that can be run w/ `swift-sh`, like:
+```
+helge@Zudo4 Examples % ./dns-server.swift
+DNS server listening on 127.0.0.1:5333
+
+Try:
+  dig @127.0.0.1 -p 5333 zeezide.de      # A over UDP
+  dig @127.0.0.1 -p 5333 zeezide.de +tcp # Over TCP
+  dig @127.0.0.1 -p 5333 zeezide.de MX
+  dig @127.0.0.1 -p 5333 zeezide.de TXT
+  dig @127.0.0.1 -p 5333 www.zeezide.de  # CNAME
+  dig @127.0.0.1 -p 5333 big.zeezide.de  # too large for UDP
+  dig @127.0.0.1 -p 5333 nope.zeezide.de # NXDOMAIN
+
+2026-10-21T17:49:23+0200 notice μ.console: [MacroCore] 127.0.0.1:59297: A zeezide.de
+```
+Hit it w/ dig:
+```
+helge@Zudo4 ~ % dig @127.0.0.1 -p 5333 zeezide.de
+
+; <<>> DiG 9.10.6 <<>> @127.0.0.1 -p 5333 zeezide.de
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 56851
+;; flags: qr aa rd; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+;; WARNING: recursion requested but not available
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;zeezide.de.      IN  A
+
+;; ANSWER SECTION:
+zeezide.de.    300  IN  A  127.0.0.1
+
+;; Query time: 1 msec
+;; SERVER: 127.0.0.1#5333(127.0.0.1)
+;; WHEN: Wed Oct 21 17:49:23 CEST 2026
+;; MSG SIZE  rcvd: 55
+
+```
+
 
 ### Who
 
