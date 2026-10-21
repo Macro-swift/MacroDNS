@@ -7,7 +7,7 @@
 //
 
 import protocol NIOCore.EventLoop
-import struct   NIODNS.DNSRecord
+import NIODNS
 import let      MacroCore.console
 
 

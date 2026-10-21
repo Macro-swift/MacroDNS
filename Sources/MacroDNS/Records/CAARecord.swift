@@ -6,7 +6,7 @@
 //  Copyright © 2026 ZeeZide GmbH. All rights reserved.
 //
 
-import struct NIODNS.DNSRecord
+import NIODNS
 
 extension DNSModule {
 

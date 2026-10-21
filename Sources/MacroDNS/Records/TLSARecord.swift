@@ -7,7 +7,7 @@
 //
 
 import struct MacroCore.Buffer
-import struct NIODNS.DNSRecord
+import NIODNS
 
 extension DNSModule {
 
