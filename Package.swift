@@ -44,5 +44,20 @@ let package = Package(
             ],
             swiftSettings: [ .swiftLanguageMode(.v6) ]),
 
+    .testTarget(name: "MacroDNSTests",
+                dependencies: [
+                  "MacroDNS",
+                  .product(name: "NIODNS",       package: "swift-nio-dns"),
+                  .product(name: "NIODNSClient", package: "swift-nio-dns"),
+                  .product(name: "NIODNSServer", package: "swift-nio-dns")
+                ],
+                swiftSettings: [ .swiftLanguageMode(.v6) ]),
+
+    .testTarget(name: "MacroDNSServerTests",
+                dependencies: [
+                  "MacroDNSServer", "MacroDNS",
+                  .product(name: "Logging", package: "swift-log")
+                ],
+                swiftSettings: [ .swiftLanguageMode(.v6) ])
   ]
 )
