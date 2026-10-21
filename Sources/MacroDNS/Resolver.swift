@@ -19,7 +19,8 @@ import Synchronization
  * unset, this loads `/etc/resolv.conf` synchronously on first access.
  *
  * It doesn't cache and directly talks to the servers using the DNS protocols.
- * Use ``DNSModule/lookup(on:_:family:yield:)`` to use the OS resolver.
+ * Use ``DNSModule/lookup(on:_:_:yield:)-(_,_,AddressFamily,_)`` for
+ * the OS resolver.
  *
  * ```swift
  * let resolver = dns.Resolver(options: .init(timeout: 5000, tries: 2))

@@ -41,6 +41,9 @@ public struct DNSError: Swift.Error, Hashable, CustomStringConvertible {
     /// A misformatted host name.
     public static let BADNAME      = Code(rawValue: "EBADNAME")
 
+    /// An unknown address family, only `0`, `4` and `6` are valid.
+    public static let BADFAMILY    = Code(rawValue: "EBADFAMILY")
+
     /// A misformatted DNS reply.
     public static let BADRESP      = Code(rawValue: "EBADRESP")
 

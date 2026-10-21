@@ -25,7 +25,7 @@ public let dns = DNSModule()
  *
  * The `resolve*` functions and ``reverse(on:_:yield:)`` are DNS queries sent by
  * Macro's own resolver (see ``Resolver``).
- * ``lookup(on:_:family:yield:)`` asks the OS.
+ * ``lookup(on:_:_:yield:)-(_,_,AddressFamily,_)`` asks the OS.
  */
 public struct DNSModule: Sendable {
 

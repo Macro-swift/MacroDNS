@@ -32,21 +32,51 @@ public extension DNSModule {
    * ```
    *
    * - Parameters:
-   *   - eventLoop: EventLoop.
+   *   - loop:      EventLoop.
    *   - hostname:  Hostname (e.g. `zeezide.de`).
-   *   - family:    ``AddressFamily`` (default, both).
+   *   - family:    ``AddressFamily`` (def: both).
    *   - yield:     ``DNSError`` or the address and its family.
    */
-  func lookup(on eventLoop: EventLoop? = nil, _ hostname: String,
-              family : AddressFamily = .any,
-              yield  : @escaping ( DNSError?, String?, AddressFamily? ) -> Void)
+  func lookup(on    loop : EventLoop? = nil,
+              _ hostname : String, _ family: AddressFamily = .any,
+              yield: @escaping ( DNSError?, String?, AddressFamily? ) -> Void)
   {
-    lookupAll(on: eventLoop, hostname, family: family) { error, addresses in
-      guard let first = addresses?.first else {
-        return yield(error ?? DNSError(code: .NOTFOUND, operation: .lookup,
-                                       hostname: hostname), nil, nil)
+    lookupAll(on: loop, hostname, family) { error, addresses in
+      if let first = addresses?.first {
+        yield(nil, first.address, first.family)
       }
-      yield(nil, first.address, first.family)
+      else {
+        yield(error
+              ?? DNSError(code: .NOTFOUND, operation:.lookup,hostname:hostname),
+              nil, nil)
+      }
+    }
+  }
+
+  /**
+   * Resolves a host name to its first address using `getaddrinfo`.
+   *
+   * ```swift
+   * dns.lookup("zeezide.de", 4) { error, address, family in
+   *   console.log("address:", address ?? "-") // address: 192.0.2.1
+   * }
+   * ```
+   *
+   * - Parameters:
+   *   - loop:      EventLoop.
+   *   - hostname:  Hostname (e.g. `zeezide.de`).
+   *   - family:    `0` (any), `4` or `6`.
+   *   - yield:     ``DNSError`` or the address and its family.
+   */
+  func lookup(on loop: EventLoop? = nil, _ hostname: String, _ family: Int,
+              yield: @escaping ( DNSError?, String?, AddressFamily? ) -> Void)
+  {
+    if let family = AddressFamily(rawValue: family) {
+      lookup(on: loop, hostname, family, yield: yield)
+    }
+    else {
+      yield(DNSError(code: .BADFAMILY, operation: .lookup, hostname: hostname),
+            nil, nil)
     }
   }
 
@@ -62,19 +92,19 @@ public extension DNSModule {
    * ```
    *
    * - Parameters:
-   *   - eventLoop: EventLoop.
+   *   - loop:      EventLoop.
    *   - hostname:  Hostname (e.g. `zeezide.de`).
-   *   - family:    ``AddressFamily`` (default, both).
+   *   - family:    ``AddressFamily`` (def: both).
    *   - yield:     ``DNSError`` or the addresses.
    */
-  func lookupAll(on eventLoop: EventLoop? = nil, _ hostname: String,
-                 family : AddressFamily = .any,
-                 yield  : @escaping ( DNSError?, [ LookupAddress ]? ) -> Void)
+  func lookupAll(on    loop : EventLoop? = nil,
+                 _ hostname : String, _ family : AddressFamily = .any,
+                 yield      : @escaping ( DNSError?, [LookupAddress]? ) -> Void)
   {
     // Only called on the event loop the result is delivered on.
     nonisolated(unsafe) let yield = yield
     let module = MacroCore.shared.retain()
-    let loop   = module.fallbackEventLoop(eventLoop)
+    let loop   = module.fallbackEventLoop(loop)
 
     NIOThreadPool.singleton.submit { state in
       let result : Result<[ LookupAddress ], DNSError>
@@ -96,6 +126,34 @@ public extension DNSModule {
         }
         module.release()
       }
+    }
+  }
+
+  /**
+   * Resolves a host name to all addresses using `getaddrinfo`.
+   *
+   * ```swift
+   * dns.lookupAll("zeezide.de", 6) { error, addresses in
+   *   for entry in addresses ?? [] { console.log(entry.address) }
+   *   // 2001:db8::1
+   * }
+   * ```
+   *
+   * - Parameters:
+   *   - loop:      EventLoop.
+   *   - hostname:  Hostname (e.g. `zeezide.de`).
+   *   - family:    `0` (any), `4` or `6`.
+   *   - yield:     ``DNSError`` or the addresses.
+   */
+  func lookupAll(on loop : EventLoop? = nil, _ hostname: String, _ family: Int,
+                 yield   : @escaping ( DNSError?, [LookupAddress]? ) -> Void)
+  {
+    if let family = AddressFamily(rawValue: family) {
+      lookupAll(on: loop, hostname, family, yield: yield)
+    }
+    else {
+      yield(DNSError(code: .BADFAMILY, operation: .lookup, hostname: hostname),
+            nil)
     }
   }
 
