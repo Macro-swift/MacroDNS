@@ -14,7 +14,7 @@ let package = Package(
   ],
 
   dependencies: [
-    .package(url: "https://github.com/Macro-swift/Macro.git", from: "1.0.66"),
+    .package(url: "https://github.com/Macro-swift/Macro.git", from: "1.0.74"),
     .package(url: "https://github.com/apple/swift-nio",       from: "2.97.0"),
     .package(url: "https://github.com/apple/swift-log.git",   from: "1.4.4"),
     .package(url: "https://github.com/SwiftNIOExtras/swift-nio-dns.git",
